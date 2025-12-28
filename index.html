@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LendOS - Ultimate Platform</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-light: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- Sidebar --- */
+        .sidebar { width: var(--sidebar-width); background-color: var(--primary); color: white; display: flex; flex-direction: column; padding: 15px 0; flex-shrink: 0; overflow-y: auto; }
+        .brand { padding: 0 24px 25px; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 10px; }
+        .brand span { color: var(--secondary); }
+        
+        .nav-group { padding: 0 10px; margin-bottom: 15px; }
+        .nav-label { font-size: 10px; text-transform: uppercase; color: #475569; padding: 0 14px; margin-bottom: 8px; font-weight: 700; letter-spacing: 0.5px; }
+        
+        .nav-item { padding: 10px 14px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 12px; color: #ffffff; font-size: 14px; transition: 0.2s; }
+        .nav-item:hover, .nav-item.active { background-color: rgba(255, 255, 255, 0.15); color: #ffffff; }
+        .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+
+        /* --- Main Content --- */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        header { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 25px; }
+        .header-title { font-size: 18px; font-weight: 600; }
+
+        .content-area { flex: 1; padding: 25px; overflow-y: auto; }
+        .view-section { display: none; animation: fadeIn 0.3s; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Common UI --- */
+        .btn { background: var(--secondary); color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 500; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn:hover { background: #2563eb; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-ai { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+        .btn-ai:hover { opacity: 0.9; }
+        
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        
+        /* --- Pricing & Cards --- */
+        .plan-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 25px; text-align: center; transition: 0.2s; position: relative; }
+        .plan-card:hover { transform: translateY(-5px); border-color: var(--secondary); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .plan-card.featured { border: 2px solid var(--secondary); }
+        .price { font-size: 32px; font-weight: 800; color: var(--primary); margin: 15px 0; }
+        
+        /* --- Pipeline Details --- */
+        .pipeline-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .deal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid var(--secondary); }
+        .deal-header { display: flex; justify-content: space-between; align-items: center; }
+        .deal-status { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #eff6ff; color: var(--secondary); font-weight: 600; }
+        .deal-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-light); }
+        .docs-badge { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+        .docs-yes { background: var(--accent); }
+        .docs-no { background: var(--danger); }
+
+        /* --- Social Media --- */
+        .social-tabs { display: flex; gap: 15px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .social-tab { padding: 8px 16px; cursor: pointer; color: var(--text-light); border-bottom: 2px solid transparent; }
+        .social-tab.active { color: var(--secondary); border-bottom-color: var(--secondary); font-weight: 600; }
+        .platform-chip { padding: 6px 12px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .platform-chip:hover { background: #f1f5f9; }
+        .platform-chip.selected { background: #eff6ff; border-color: var(--secondary); color: var(--secondary); }
+        
+        /* --- Image Uploaders --- */
+        .media-upload-area { border: 2px dashed var(--border); border-radius: 8px; padding: 20px; text-align: center; color: var(--text-light); cursor: pointer; transition: 0.2s; background: #fafafa; margin-bottom: 15px; }
+        .media-upload-area:hover { border-color: var(--secondary); background: #f0f9ff; }
+        .image-preview { max-height: 200px; border-radius: 8px; display: none; margin-bottom: 15px; object-fit: cover; width: 100%; }
+        
+        /* --- Full Month Calendar --- */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+        .cal-day-header { background: #f8fafc; padding: 10px; text-align: center; font-weight: 600; font-size: 13px; color: var(--text-light); }
+        .cal-day { background: white; min-height: 80px; padding: 8px; position: relative; cursor: pointer; font-size: 14px; }
+        .cal-day:hover { background: #f8fafc; }
+        .cal-event { font-size: 11px; background: #eff6ff; color: var(--secondary); padding: 2px 4px; border-radius: 3px; margin-top: 5px; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+        /* --- Modals (Generic) --- */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center; }
+        .modal-box { background: white; width: 450px; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); animation: slideUp 0.3s; }
+        .modal-header { background: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; }
+        .form-input, .form-select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+        .form-input:focus { border-color: var(--secondary); outline: none; }
+        
+        /* --- Agent Specific --- */
+        .agent-script-area { width: 100%; min-height: 150px; padding: 15px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; font-family: monospace; resize: vertical; }
+
+        /* --- Checkout Modal Specific --- */
+        .checkout-modal { background: white; width: 500px; border-radius: 12px; overflow: hidden; }
+        .checkout-header { background: var(--primary); color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .checkout-body { padding: 25px; }
+        .price-summary { background: var(--bg-light); padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .summary-total { border-top: 1px solid #cbd5e1; padding-top: 8px; font-weight: 700; font-size: 16px; margin-top: 8px; display: flex; justify-content: space-between; color: var(--secondary); }
+        .discount-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .disclosure { font-size: 11px; color: var(--text-light); margin-top: 15px; line-height: 1.4; background: #fffbeb; padding: 10px; border: 1px solid #fcd34d; border-radius: 4px; }
+        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        /* --- Settings Tabs (New) --- */
+        .settings-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
+        .settings-tab { padding: 10px 15px; cursor: pointer; color: var(--text-light); border-bottom: 2px solid transparent; font-weight: 500; }
+        .settings-tab:hover { color: var(--secondary); }
+        .settings-tab.active { color: var(--secondary); border-bottom-color: var(--secondary); font-weight: 600; }
+        
+        /* --- Connection Cards (New) --- */
+        .conn-card { border: 1px solid var(--border); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; transition: 0.2s; position: relative; }
+        .conn-card:hover { border-color: var(--secondary); background: #f8fafc; }
+        .conn-header { display: flex; justify-content: space-between; align-items: center; }
+        .conn-status { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 12px; }
+        .status-connected { background: #dcfce7; color: #166534; }
+        .status-disconnected { background: #f1f5f9; color: #64748b; border: 1px solid var(--border); }
+
+        /* --- Toast --- */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: #1e293b; color: white; padding: 12px 20px; border-radius: 8px; font-size: 14px; animation: slideIn 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="brand">
+            <span>🏦</span> LendOS
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">Overview</div>
+            <a class="nav-item active" onclick="showView('dashboard', this)">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">Marketing</div>
+            <a class="nav-item" onclick="showView('contacts', this)">
+                <span class="nav-icon">👥</span> Contacts
+            </a>
+            <a class="nav-item" onclick="showView('pipeline', this)">
+                <span class="nav-icon">🚀</span> Pipeline
+            </a>
+            <a class="nav-item" onclick="showView('campaigns', this)">
+                <span class="nav-icon">⚡</span> Campaigns
+            </a>
+            <a class="nav-item" onclick="showView('social', this)">
+                <span class="nav-icon">📢</span> Social Media
+            </a>
+            <a class="nav-item" onclick="showView('calendar', this)">
+                <span class="nav-icon">📅</span> Calendar
+            </a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">AI Agents (Multi-Lang)</div>
+            <a class="nav-item" onclick="showView('phone-agent', this)">
+                <span class="nav-icon">🤖</span> Phone Agent
+            </a>
+            <a class="nav-item" onclick="showView('sms-agent', this)">
+                <span class="nav-icon">💬</span> SMS Agent
+            </a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">Agency & Sales</div>
+            <a class="nav-item" onclick="showView('billing', this)">
+                <span class="nav-icon">💳</span> Billing & Plans
+            </a>
+            <a class="nav-item" onclick="showView('subaccounts', this)">
+                <span class="nav-icon">🏢</span> Sub-Accounts
+            </a>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-label">System</div>
+            <a class="nav-item" onclick="showView('settings', this)">
+                <span class="nav-icon">⚙️</span> Settings
+            </a>
+            <a class="nav-item" onclick="showView('analytics', this)">
+                <span class="nav-icon">📈</span> Analytics
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <header>
+            <div class="header-title" id="page-title">Dashboard</div>
+            <div style="display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600;">
+                Agency Admin <div style="width:32px;height:32px;background:var(--secondary);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;">AA</div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            
+            <!-- 1. DASHBOARD -->
+            <div id="view-dashboard" class="view-section active">
+                <h2>Agency Overview</h2>
+                <div class="grid-3" style="margin-top:20px;">
+                    <div class="card">
+                        <div style="color:var(--text-light); font-size:13px;">Total Revenue</div>
+                        <div style="font-size:28px; font-weight:700; color:var(--accent);">$12,450</div>
+                    </div>
+                    <div class="card">
+                        <div style="color:var(--text-light); font-size:13px;">Active Sub-Accounts</div>
+                        <div style="font-size:28px; font-weight:700;">24</div>
+                    </div>
+                    <div class="card">
+                        <div style="color:var(--text-light); font-size:13px;">Total Leads (All Accounts)</div>
+                        <div style="font-size:28px; font-weight:700;">1,205</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. CONTACTS (ADD FEATURE) -->
+            <div id="view-contacts" class="view-section">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Contacts Database</h2>
+                    <button class="btn" onclick="openModal('modal-contact')">+ Add Contact</button>
+                </div>
+                <div class="card" style="margin-top:20px;">
+                    <input type="text" placeholder="Search contacts..." style="padding:8px; border:1px solid var(--border); border-radius:4px; width:300px; margin-bottom:15px;">
+                    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+                        <thead>
+                            <tr><th style="text-align:left; padding:12px; background:#f8fafc;">Name</th><th style="text-align:left; padding:12px; background:#f8fafc;">Email</th><th style="text-align:left; padding:12px; background:#f8fafc;">Phone</th><th style="text-align:left; padding:12px; background:#f8fafc;">Source</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td style="padding:12px;">Maria Garcia</td><td style="padding:12px;">maria@example.com</td><td style="padding:12px;">+1 (555) 0123</td><td style="padding:12px;">Voice Agent</td></tr>
+                            <tr><td style="padding:12px;">John Smith</td><td style="padding:12px;">john@example.com</td><td style="padding:12px;">+1 (555) 0987</td><td style="padding:12px;">Form</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. PIPELINE (ENHANCED) -->
+            <div id="view-pipeline" class="view-section">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Loan Pipeline</h2>
+                    <button class="btn" onclick="openModal('modal-pipeline')">+ Add Deal</button>
+                </div>
+                <div class="pipeline-grid" style="margin-top:20px;" id="pipeline-container">
+                    <!-- Deal Card 1 -->
+                    <div class="deal-card">
+                        <div class="deal-header">
+                            <strong>Carlos Ruiz</strong>
+                            <span class="deal-status">Processing</span>
+                        </div>
+                        <div class="deal-row">
+                            <span>📱 (555) 123-4567</span>
+                        </div>
+                        <div class="deal-row">
+                            <span><span class="docs-badge docs-yes"></span>Docs: Yes</span>
+                            <span>🏦 Refi</span>
+                        </div>
+                        <div class="deal-row" style="margin-top:5px; font-weight:600; color:var(--text-main);">
+                            $450,000
+                        </div>
+                    </div>
+                    <!-- Deal Card 2 -->
+                    <div class="deal-card" style="border-left-color: var(--accent);">
+                        <div class="deal-header">
+                            <strong>Sarah Connor</strong>
+                            <span class="deal-status" style="background: #dcfce7; color: #166534;">Closed</span>
+                        </div>
+                        <div class="deal-row">
+                            <span>📱 (555) 987-6543</span>
+                        </div>
+                        <div class="deal-row">
+                            <span><span class="docs-badge docs-yes"></span>Docs: Yes</span>
+                            <span>🏠 Purchase</span>
+                        </div>
+                        <div class="deal-row" style="margin-top:5px; font-weight:600; color:var(--text-main);">
+                            $320,000
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. CAMPAIGNS (FIXED) -->
+            <div id="view-campaigns" class="view-section">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Marketing Campaigns</h2>
+                    <button class="btn" onclick="openModal('modal-campaign')">+ Create Campaign</button>
+                </div>
+                <div class="grid-3" style="margin-top:20px;">
+                    <!-- Campaign 1 -->
+                    <div class="card" style="border-left: 4px solid var(--secondary);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <h4>New Lead Nurture</h4>
+                            <button class="btn-outline" style="padding:4px 8px; font-size:11px;" onclick="openModal('modal-campaign', 'New Lead Nurture')">Edit</button>
+                        </div>
+                        <p style="font-size:13px; color:var(--text-light); margin:5px 0 15px;">Triggers when a lead is created from any source.</p>
+                        <div style="font-size:12px; display:flex; gap:5px;">
+                            <span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px;">Active</span>
+                            <span>3 Emails • 5 SMS</span>
+                        </div>
+                    </div>
+                    <!-- Campaign 2 -->
+                    <div class="card" style="border-left: 4px solid var(--warning);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <h4>Refi Drop Alert</h4>
+                            <button class="btn-outline" style="padding:4px 8px; font-size:11px;" onclick="openModal('modal-campaign', 'Refi Drop Alert')">Edit</button>
+                        </div>
+                        <p style="font-size:13px; color:var(--text-light); margin:5px 0 15px;">Triggers when market rates drop below 6.5%.</p>
+                        <div style="font-size:12px; display:flex; gap:5px;">
+                            <span style="background:#fef9c3; color:#854d0e; padding:2px 6px; border-radius:4px;">Paused</span>
+                            <span>1 Email</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. SOCIAL MEDIA (RESTORED IMAGE UPLOADS) -->
+            <div id="view-social" class="view-section">
+                <h2>Social Media Command Center</h2>
+                <div class="social-tabs">
+                    <div class="social-tab active" onclick="switchSocialTab('composer')">Composer</div>
+                    <div class="social-tab" onclick="switchSocialTab('calendar')">Content Calendar</div>
+                    <div class="social-tab" onclick="switchSocialTab('articles')">Articles & Blogs</div>
+                </div>
+
+                <!-- Composer -->
+                <div id="tab-composer" style="display:block;">
+                    <div class="card" style="max-width:700px;">
+                        <div class="platform-grid" style="margin-bottom:15px;">
+                            <div class="platform-chip" onclick="this.classList.toggle('selected')">Facebook</div>
+                            <div class="platform-chip" onclick="this.classList.toggle('selected')">Instagram</div>
+                            <div class="platform-chip" onclick="this.classList.toggle('selected')">LinkedIn</div>
+                            <div class="platform-chip" onclick="this.classList.toggle('selected')">X (Twitter)</div>
+                            <div class="platform-chip" onclick="this.classList.toggle('selected')">Substack</div>
+                        </div>
+                        
+                        <!-- Restored Image Upload for Posts -->
+                        <div class="media-upload-area" onclick="document.getElementById('social-file').click()">
+                            📷 Click to upload image for post
+                        </div>
+                        <input type="file" id="social-file" style="display:none;" onchange="handleSocialImage(event)">
+                        <img id="social-preview" class="image-preview" alt="Preview">
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <label style="font-size:13px; font-weight:600;">Post Content</label>
+                            <button class="btn-ai" onclick="aiWrite('social')">✨ AI Write</button>
+                        </div>
+                        <textarea id="social-content" style="width:100%; height:120px; padding:10px; border:1px solid var(--border); border-radius:6px;" placeholder="What's on your mind?"></textarea>
+                        <div style="margin-top:10px;"><button class="btn" onclick="showToast('Posted!')">Post Now</button></div>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div id="tab-calendar" style="display:none;">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                            <h4 id="calendar-month-year">October 2023</h4>
+                            <div>
+                                <button class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="changeMonth(-1)">&lt;</button>
+                                <button class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="changeMonth(1)">&gt;</button>
+                            </div>
+                        </div>
+                        <div id="calendar-grid" class="calendar-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Articles -->
+                <div id="tab-articles" style="display:none;">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4>New Blog Article</h4>
+                            <button class="btn-ai" onclick="aiWrite('blog')">✨ AI Write Article</button>
+                        </div>
+                        <input type="text" class="form-input" placeholder="Article Title" style="margin-bottom:10px;">
+                        
+                        <!-- NEW: Image Upload for Articles -->
+                        <div class="media-upload-area" onclick="document.getElementById('article-file').click()">
+                            📷 Upload Featured Image for Blog
+                        </div>
+                        <input type="file" id="article-file" style="display:none;" onchange="handleArticleImage(event)">
+                        <img id="article-preview" class="image-preview" alt="Article Image">
+
+                        <textarea id="article-content" style="width:100%; height:200px; padding:10px; border:1px solid var(--border); border-radius:6px; margin-top:15px;" placeholder="Write your long-form content here..."></textarea>
+                        <button class="btn" style="margin-top:10px;" onclick="showToast('Published')">Publish</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. CALENDAR -->
+            <div id="view-calendar" class="view-section">
+                <h2>Booking Calendar</h2>
+                <div class="card" style="margin-top:20px;">
+                    <h3>Booking Link</h3>
+                    <div style="background:#f1f5f9; padding:10px; display:inline-block; border:1px solid var(--border); border-radius:4px; margin-top:10px;">lendos.com/booking/agency</div>
+                </div>
+            </div>
+
+            <!-- 7. PHONE AGENT (SCRIPT & LOGS) -->
+            <div id="view-phone-agent" class="view-section">
+                <h2>Phone Agent (AI)</h2>
+                <div class="card" style="margin-top:20px;">
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                            <label class="form-label">Agent Script (Editable)</label>
+                            <button class="btn-ai" onclick="aiWrite('script')">✨ AI Write Script</button>
+                        </div>
+                        <textarea id="phone-script" class="agent-script-area">Hello, this is [Your Name] calling from Mortgage Company. I noticed you were looking into rates recently. Are you available to chat for a moment?</textarea>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                         <button class="btn-outline" onclick="setAgentLang('en')">English</button>
+                         <button class="btn-outline" onclick="setAgentLang('es')">Spanish</button>
+                         <button class="btn" onclick="testVoice()">🔊 Test Call</button>
+                    </div>
+                </div>
+
+                <!-- Call Log -->
+                <div class="card">
+                    <h4>Recent Call Log</h4>
+                    <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:15px;">
+                        <thead><tr><th style="text-align:left; padding:8px;">Lead Name</th><th style="text-align:left; padding:8px;">Status</th><th style="text-align:left; padding:8px;">Notes</th><th style="text-align:left; padding:8px;">Action</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:8px;">Maria Garcia</td>
+                                <td style="padding:8px;">Answered</td>
+                                <td style="padding:8px;">Interested in FHA.</td>
+                                <td style="padding:8px;"><button class="btn-outline" style="padding:2px 6px; font-size:11px;" onclick="showView('contacts', document.querySelectorAll('.nav-item')[1])">View Contact</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 8. SMS AGENT (SCRIPT & AI) -->
+            <div id="view-sms-agent" class="view-section">
+                <h2>SMS Agent (AI)</h2>
+                <div class="card" style="margin-top:20px;">
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                            <label class="form-label">SMS Template (Editable)</label>
+                            <button class="btn-ai" onclick="aiWrite('sms')">✨ AI Write</button>
+                        </div>
+                        <textarea id="sms-template" class="agent-script-area">Hi {first_name}, thanks for your interest. We have some great rates right now. Let me know if you want to chat.</textarea>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn-outline" onclick="setSmsLang('en')">English</button>
+                        <button class="btn-outline" onclick="setSmsLang('es')">Spanish</button>
+                        <button class="btn" onclick="showToast('Saved')">Save</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. BILLING (14 DAYS FREE) -->
+            <div id="view-billing" class="view-section">
+                <h2>Billing & Plans</h2>
+                <p style="color:var(--text-light);">Start your 14-day free trial today. Cancel anytime within first 14 days.</p>
+                <div class="disclosure">
+                    <strong>Free Trial Disclosure:</strong> Your account will not be charged for first 14 days. If you do not cancel before trial ends (Day 15), your selected subscription plan will automatically begin and you will be billed monthly fee.
+                </div>
+                
+                <div class="grid-3" style="margin-top:20px;">
+                    <div class="plan-card">
+                        <h3>Starter</h3>
+                        <div class="price">$97<span style="font-size:14px; color:var(--text-light);">/mo</span></div>
+                        <div style="color:var(--accent); font-size:12px; font-weight:600; margin-bottom:10px;">Start Free Trial</div>
+                        <button class="btn btn-outline" style="width:100%" onclick="openCheckout('Starter', 97)">Select Starter</button>
+                    </div>
+                    <div class="plan-card featured">
+                        <div style="position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--secondary); color:white; font-size:11px; padding:4px 12px; border-radius:12px; font-weight:600;">MOST POPULAR</div>
+                        <h3>Pro</h3>
+                        <div class="price">$297<span style="font-size:14px; color:var(--text-light);">/mo</span></div>
+                        <div style="color:var(--accent); font-size:12px; font-weight:600; margin-bottom:10px;">Start Free Trial</div>
+                        <button class="btn" style="width:100%" onclick="openCheckout('Pro', 297)">Select Pro</button>
+                    </div>
+                    <div class="plan-card">
+                        <h3>SaaS</h3>
+                        <div class="price">$497<span style="font-size:14px; color:var(--text-light);">/mo</span></div>
+                        <div style="color:var(--accent); font-size:12px; font-weight:600; margin-bottom:10px;">Start Free Trial</div>
+                        <button class="btn btn-outline" style="width:100%" onclick="openCheckout('SaaS', 497)">Select SaaS</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px;">
+                    <h4>Recent Transactions</h4>
+                    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+                        <thead><tr><th>Plan</th><th>Amount</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>Pro (Trial)</td><td>$0.00</td><td>✅ Success</td></tr>
+                            <tr><td>Starter (Trial)</td><td>$0.00</td><td>✅ Success</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 10. SUB ACCOUNTS (ADD FEATURE) -->
+            <div id="view-subaccounts" class="view-section">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2>Sub-Accounts</h2>
+                    <button class="btn" onclick="openModal('modal-subaccount')">+ Add Sub-Account</button>
+                </div>
+                <div class="card" style="margin-top:20px;">
+                    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+                        <thead><tr><th>Name</th><th>Plan</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>Alex Johnson</td><td>Pro</td><td><span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px;">Active</span></td></tr>
+                            <tr><td>Sofia R.</td><td>Starter</td><td><span style="background:#fef9c3; color:#854d0e; padding:2px 6px; border-radius:4px;">Pending</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 11. ANALYTICS (UPDATED SOURCES) -->
+            <div id="view-analytics" class="view-section">
+                <h2>Analytics</h2>
+                <div class="grid-2" style="margin-top:20px;">
+                    <div class="card">
+                        <h4>Lead Sources</h4>
+                        <div style="margin-top:15px;">
+                            <div style="margin-bottom:5px; font-size:13px; display:flex; justify-content:space-between;"><span>Voice Agent (40%)</span><span>40%</span></div>
+                            <div style="height:8px; background:#e2e8f0; border-radius:4px;"><div style="height:100%; width:40%; background:var(--secondary); border-radius:4px;"></div></div>
+                            
+                            <div style="margin-bottom:5px; font-size:13px; margin-top:10px; display:flex; justify-content:space-between;"><span>Social Media (30%)</span><span>30%</span></div>
+                            <div style="height:8px; background:#e2e8f0; border-radius:4px;"><div style="height:100%; width:30%; background:#8b5cf6; border-radius:4px;"></div></div>
+
+                            <div style="margin-bottom:5px; font-size:13px; margin-top:10px; display:flex; justify-content:space-between;"><span>Marketing Campaign (30%)</span><span>30%</span></div>
+                            <div style="height:8px; background:#e2e8f0; border-radius:4px;"><div style="height:100%; width:30%; background:#10b981; border-radius:4px;"></div></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h4>Conversion Rate</h4>
+                        <div style="font-size:32px; font-weight:700; margin-top:10px;">12.5%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12. SETTINGS (NEW INTEGRATIONS PAGE) -->
+            <div id="view-settings" class="view-section">
+                <h2>Settings & Integrations</h2>
+                <p style="color:var(--text-light); margin-bottom:20px;">Connect your third-party apps to enable full automation.</p>
+                
+                <div class="settings-tabs">
+                    <div class="settings-tab active" onclick="switchSettingsTab('integrations', this)">Integrations</div>
+                    <div class="settings-tab" onclick="switchSettingsTab('payments', this)">Payments</div>
+                    <div class="settings-tab" onclick="switchSettingsTab('calendar', this)">Calendar Sync</div>
+                    <div class="settings-tab" onclick="switchSettingsTab('general', this)">General / API</div>
+                </div>
+
+                <!-- TAB: INTEGRATIONS (Phone/SMS/Social) -->
+                <div id="set-integrations" style="display:block;">
+                    
+                    <!-- Phone Integration -->
+                    <h3 style="margin-top:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">🤖 Phone/Voice Integration</h3>
+                    <div class="grid-2" style="margin-top:20px;">
+                        <div class="card" style="padding:15px;">
+                            <div class="form-group"><label class="form-label">Provider</label><select class="form-select"><option>Twilio</option><option>RingCentral</option><option>Vonage</option></select></div>
+                            <div class="form-group"><label class="form-label">Account SID</label><input type="password" class="form-input" placeholder="AC..."></div>
+                            <div class="form-group"><label class="form-label">Auth Token</label><input type="password" class="form-input" placeholder="Secret Key"></div>
+                            <button class="btn" style="width:100%; margin-top:10px;" onclick="toggleConnection(this, 'Phone')">Connect & Test</button>
+                        </div>
+                        <div class="card" style="padding:15px; background:#f8fafc;">
+                            <h4 style="font-size:14px; margin-bottom:10px;">Status</h4>
+                            <div style="font-size:13px; color:var(--text-light);">
+                                Connect your provider to enable AI Calls. LendOS will use the API Key to initiate calls automatically.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SMS Integration -->
+                    <h3 style="margin-top:40px; border-bottom:1px solid var(--border); padding-bottom:10px;">💬 SMS Integration</h3>
+                    <div class="grid-2" style="margin-top:20px;">
+                        <div class="card" style="padding:15px;">
+                            <div class="form-group"><label class="form-label">Provider</label><select class="form-select"><option>Twilio</option><option>Plivo</option><option>ClickSend</option></select></div>
+                            <div class="form-group"><label class="form-label">Account SID</label><input type="password" class="form-input" placeholder="AC..."></div>
+                            <div class="form-group"><label class="form-label">Auth Token</label><input type="password" class="form-input" placeholder="Secret Key"></div>
+                            <button class="btn" style="width:100%; margin-top:10px;" onclick="toggleConnection(this, 'SMS')">Connect & Test</button>
+                        </div>
+                        <div class="card" style="padding:15px; background:#f8fafc;">
+                            <h4 style="font-size:14px; margin-bottom:10px;">Status</h4>
+                            <div style="font-size:13px; color:var(--text-light);">
+                                Connect your provider to enable Automated SMS.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Media Accounts -->
+                    <h3 style="margin-top:40px; border-bottom:1px solid var(--border); padding-bottom:10px;">📢 Social Media Accounts</h3>
+                    <div class="grid-4" style="margin-top:20px;">
+                        <!-- Facebook -->
+                        <div class="conn-card">
+                            <div class="conn-header">
+                                <strong>Facebook</strong>
+                                <span class="conn-status status-disconnected" id="status-fb">Disconnected</span>
+                            </div>
+                            <button class="btn btn-outline" style="font-size:12px;" onclick="toggleConnection(this, 'fb')">Connect Account</button>
+                        </div>
+                        <!-- Instagram -->
+                        <div class="conn-card">
+                            <div class="conn-header">
+                                <strong>Instagram</strong>
+                                <span class="conn-status status-disconnected" id="status-ig">Disconnected</span>
+                            </div>
+                            <button class="btn btn-outline" style="font-size:12px;" onclick="toggleConnection(this, 'ig')">Connect Account</button>
+                        </div>
+                        <!-- LinkedIn -->
+                        <div class="conn-card">
+                            <div class="conn-header">
+                                <strong>LinkedIn</strong>
+                                <span class="conn-status status-disconnected" id="status-li">Disconnected</span>
+                            </div>
+                            <button class="btn btn-outline" style="font-size:12px;" onclick="toggleConnection(this, 'li')">Connect Account</button>
+                        </div>
+                        <!-- X -->
+                        <div class="conn-card">
+                            <div class="conn-header">
+                                <strong>X (Twitter)</strong>
+                                <span class="conn-status status-disconnected" id="status-x">Disconnected</span>
+                            </div>
+                            <button class="btn btn-outline" style="font-size:12px;" onclick="toggleConnection(this, 'x')">Connect Account</button>
+                        </div>
+                         <!-- Substack -->
+                        <div class="conn-card">
+                            <div class="conn-header">
+                                <strong>Substack</strong>
+                                <span class="conn-status status-disconnected" id="status-sub">Disconnected</span>
+                            </div>
+                            <button class="btn btn-outline" style="font-size:12px;" onclick="toggleConnection(this, 'sub')">Connect Account</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: PAYMENTS (Stripe) -->
+                <div id="set-payments" style="display:none;">
+                    <h3 style="margin-top:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">💳 Payment Gateway (Stripe)</h3>
+                    <div class="card" style="max-width:600px; margin-top:20px;">
+                        <p style="color:var(--text-light); font-size:13px; margin-bottom:20px;">Connect your Stripe account to enable automatic charging of credit cards for your Sub-Accounts.</p>
+                        
+                        <div class="form-group"><label class="form-label">Publishable Key</label><input type="password" class="form-input" placeholder="pk_live_..."></div>
+                        <div class="form-group"><label class="form-label">Secret Key</label><input type="password" class="form-input" placeholder="sk_live_..."></div>
+                        
+                        <button class="btn" style="width:100%; margin-top:20px;" onclick="toggleConnection(this, 'stripe')">Connect Stripe</button>
+                    </div>
+                </div>
+
+                <!-- TAB: CALENDAR SYNC -->
+                <div id="set-calendar" style="display:none;">
+                    <h3 style="margin-top:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">📅 Calendar Synchronization</h3>
+                    <div class="grid-2" style="margin-top:20px;">
+                        <div class="card" style="padding:20px; display:flex; flex-direction:column; align-items:center; text-align:center;">
+                            <div style="font-size:30px; margin-bottom:10px;">🟦</div>
+                            <strong>Google Calendar</strong>
+                            <p style="font-size:12px; color:var(--text-light); margin:10px 0;">Sync bookings with your Google workspace.</p>
+                            <button class="btn btn-outline" style="width:100%;" onclick="toggleConnection(this, 'gcal')">Connect Google</button>
+                        </div>
+                        <div class="card" style="padding:20px; display:flex; flex-direction:column; align-items:center; text-align:center;">
+                            <div style="font-size:30px; margin-bottom:10px;">📅</div>
+                            <strong>Outlook / Office 365</strong>
+                            <p style="font-size:12px; color:var(--text-light); margin:10px 0;">Sync bookings with Outlook.</p>
+                            <button class="btn btn-outline" style="width:100%;" onclick="toggleConnection(this, 'outlook')">Connect Outlook</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: GENERAL / API -->
+                <div id="set-general" style="display:none;">
+                    <h3 style="margin-top:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">⚙️ General & API</h3>
+                    <div class="card" style="max-width:600px; margin-top:20px;">
+                        <div class="form-group"><label class="form-label">Agency Name</label><input type="text" class="form-input" value="LendOS HQ"></div>
+                        <div class="form-group"><label class="form-label">Public API Key</label>
+                            <input type="text" class="form-input" placeholder="x-api-key-12345" readonly style="background:#f1f5f9; border:none; cursor:default;">
+                            <p style="font-size:11px; color:var(--text-light); margin-top:5px;">Use this to connect custom webhooks.</p>
+                        </div>
+                        <div class="form-group"><label class="form-label">Webhook URL</label>
+                            <input type="text" class="form-input" value="https://api.lendos.com/webhook" readonly style="background:#f1f5f9; border:none; cursor:default;">
+                        </div>
+                        <button class="btn" style="margin-top:20px;" onclick="showToast('Settings Saved')">Save Changes</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    
+    <!-- Contact Form Modal -->
+    <div class="modal-overlay" id="modal-contact">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Add New Contact</h3>
+                <button onclick="closeModal('modal-contact')" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input"></div>
+                <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input"></div>
+                <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input"></div>
+                <button class="btn" style="width:100%" onclick="saveModal('modal-contact', 'Contact Added!')">Save Contact</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pipeline Add Modal -->
+    <div class="modal-overlay" id="modal-pipeline">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Add New Deal</h3>
+                <button onclick="closeModal('modal-pipeline')" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Client Name</label><input type="text" class="form-input"></div>
+                <div class="card-grid">
+                    <div class="form-group"><label class="form-label">Loan Type</label>
+                        <select class="form-select"><option>Purchase</option><option>Refinance</option></select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Amount</label><input type="number" class="form-input" placeholder="$0.00"></div>
+                </div>
+                <div class="card-grid">
+                    <div class="form-group"><label class="form-label">Docs Received?</label>
+                        <select class="form-select"><option>Yes</option><option>No</option></select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Status</label>
+                        <select class="form-select"><option>New Lead</option><option>Processing</option><option>Closed</option></select>
+                    </div>
+                </div>
+                <button class="btn" style="width:100%" onclick="saveModal('modal-pipeline', 'Deal Added to Pipeline!')">Add to Pipeline</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sub-Account Modal -->
+    <div class="modal-overlay" id="modal-subaccount">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Add Sub-Account</h3>
+                <button onclick="closeModal('modal-subaccount')" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Company Name</label><input type="text" class="form-input"></div>
+                <div class="form-group"><label class="form-label">Admin Email</label><input type="email" class="form-input"></div>
+                <div class="form-group"><label class="form-label">Assign Plan</label>
+                    <select class="form-select"><option>Starter</option><option>Pro</option><option>SaaS</option></select>
+                </div>
+                <button class="btn" style="width:100%" onclick="saveModal('modal-subaccount', 'Invitation Sent!')">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW CAMPAIGN MODAL -->
+    <div class="modal-overlay" id="modal-campaign">
+        <div class="modal-box" style="width: 600px;">
+            <div class="modal-header">
+                <h3>Campaign Builder</h3>
+                <button onclick="closeModal('modal-campaign')" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Campaign Name</label><input type="text" id="camp-name" class="form-input"></div>
+                
+                <div class="form-group">
+                    <label class="form-label">Trigger Event</label>
+                    <select class="form-select">
+                        <option>New Lead Added</option>
+                        <option>Form Submitted</option>
+                        <option>Webhook Received</option>
+                        <option>Schedule (Daily)</option>
+                    </select>
+                </div>
+
+                <div style="background:#f8fafc; padding:15px; border-radius:6px; border:1px dashed var(--border); margin-bottom:20px;">
+                    <div style="font-size:12px; font-weight:600; margin-bottom:10px;">Workflow Steps</div>
+                    <div style="font-size:13px; color:var(--text-light);">
+                        1. Wait 2 Hours <br>
+                        2. Send SMS: "Hi {name}, thanks for your interest..." <br>
+                        3. Wait 1 Day <br>
+                        4. Send Email: "Check out our rates..."
+                    </div>
+                </div>
+
+                <div class="card-grid">
+                    <div class="form-group"><label class="form-label">Status</label>
+                        <select class="form-select"><option>Active</option><option>Paused</option></select>
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:flex-end;">
+                         <button class="btn" style="width:100%;" onclick="saveModal('modal-campaign', 'Campaign Saved!')">Save Campaign</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="checkout-modal">
+            <div class="checkout-header">
+                <h3>Secure Checkout</h3>
+                <button onclick="closeCheckout()" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+            <div class="checkout-body">
+                <div class="price-summary">
+                    <div class="summary-row">
+                        <span id="modal-plan-name">Pro Plan</span>
+                        <span id="modal-plan-price">$0.00 (Free Trial)</span>
+                    </div>
+                    <div class="summary-row" id="discount-row" style="display:none; color:var(--accent);">
+                        <span>Discount Applied</span>
+                        <span id="modal-discount-amount">-$50.00</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Due Day 15</span>
+                        <span id="modal-final-price">$297.00</span>
+                    </div>
+                </div>
+
+                <div class="discount-group">
+                    <input type="text" id="promo-code" class="form-input" placeholder="Promo Code (Try: MLO50)">
+                    <button class="btn-outline" onclick="applyDiscount()">Apply</button>
+                </div>
+                <div id="discount-msg" style="font-size:12px; height:15px; margin-bottom:15px;"></div>
+
+                <form onsubmit="processPayment(event)">
+                    <input type="text" class="form-input" placeholder="Cardholder Name" required style="margin-bottom:15px;">
+                    <input type="text" class="form-input" placeholder="0000 0000 0000 0000" required style="margin-bottom:15px;">
+                    <div class="card-grid">
+                        <input type="text" class="form-input" placeholder="MM/YY" required>
+                        <input type="text" class="form-input" placeholder="CVC" required>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%; margin-top:20px;">Start Free Trial</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // --- Navigation ---
+        function showView(viewId, el) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-'+viewId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if(el) el.classList.add('active');
+            document.getElementById('page-title').innerText = el.innerText.trim();
+        }
+
+        // --- Social Tabs ---
+        function switchSocialTab(tab) {
+            document.querySelectorAll('.social-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-composer').style.display = 'none';
+            document.getElementById('tab-calendar').style.display = 'none';
+            document.getElementById('tab-articles').style.display = 'none';
+            document.getElementById('tab-'+tab).style.display = 'block';
+            
+            if(tab === 'calendar') {
+                renderCalendar();
+            }
+        }
+
+        // --- Settings Tabs (New) ---
+        function switchSettingsTab(tab, el) {
+            document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+
+            // Hide all settings divs
+            document.getElementById('set-integrations').style.display = 'none';
+            document.getElementById('set-payments').style.display = 'none';
+            document.getElementById('set-calendar').style.display = 'none';
+            document.getElementById('set-general').style.display = 'none';
+
+            // Show selected
+            document.getElementById('set-'+tab).style.display = 'block';
+        }
+
+        // --- Full Month Calendar Logic ---
+        let currentMonth = 9; 
+        let currentYear = 2023;
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const monthYearText = document.getElementById('calendar-month-year');
+            grid.innerHTML = '';
+
+            const date = new Date(currentYear, currentMonth, 1);
+            const monthName = date.toLocaleString('default', { month: 'long', year: 'numeric' });
+            monthYearText.innerText = monthName;
+
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            days.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'cal-day-header';
+                el.innerText = d;
+                grid.appendChild(el);
+            });
+
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const firstDayIndex = date.getDay(); 
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                const el = document.createElement('div');
+                el.className = 'cal-day';
+                el.style.background = '#f8fafc'; 
+                grid.appendChild(el);
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const el = document.createElement('div');
+                el.className = 'cal-day';
+                el.innerText = i;
+                if (i === 3 || i === 15 || i === 24) {
+                    const evt = document.createElement('div');
+                    evt.className = 'cal-event';
+                    evt.innerText = i === 15 ? 'LinkedIn Post' : 'Rate Drop';
+                    el.appendChild(evt);
+                }
+                grid.appendChild(el);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            else if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            renderCalendar();
+        }
+
+        // --- Connection Logic ---
+        function toggleConnection(btn, type) {
+            // Simulate connection toggle
+            if(btn.innerText.includes("Connect")) {
+                btn.innerText = "Connecting...";
+                setTimeout(() => {
+                    btn.innerText = "Disconnect";
+                    btn.classList.remove('btn-outline');
+                    btn.classList.add('btn'); // Make primary
+                    
+                    // Update Status Badge logic
+                    if(type === 'fb') updateStatus('status-fb', 'Connected');
+                    if(type === 'ig') updateStatus('status-ig', 'Connected');
+                    if(type === 'li') updateStatus('status-li', 'Connected');
+                    if(type === 'x') updateStatus('status-x', 'Connected');
+                    if(type === 'sub') updateStatus('status-sub', 'Connected');
+                    
+                    if(type === 'Phone' || type === 'SMS' || type === 'stripe' || type === 'gcal' || type === 'outlook') {
+                        showToast("Connection Successful!", "success");
+                    }
+                }, 1000);
+            } else {
+                btn.innerText = "Connect Account";
+                btn.classList.add('btn-outline');
+                btn.classList.remove('btn'); // Make outline
+
+                // Reset Status Badge logic
+                if(type === 'fb') updateStatus('status-fb', 'Disconnected');
+                if(type === 'ig') updateStatus('status-ig', 'Disconnected');
+                if(type === 'li') updateStatus('status-li', 'Disconnected');
+                if(type === 'x') updateStatus('status-x', 'Disconnected');
+                if(type === 'sub') updateStatus('status-sub', 'Disconnected');
+            }
+        }
+
+        function updateStatus(id, text) {
+            const el = document.getElementById(id);
+            if(text === 'Connected') {
+                el.className = 'conn-status status-connected';
+                el.innerText = "✅ Connected";
+            } else {
+                el.className = 'conn-status status-disconnected';
+                el.innerText = text;
+            }
+        }
+
+        // --- AI Writer ---
+        function aiWrite(context) {
+            let text = "";
+            if(context === 'social') text = "📉 Great news for homebuyers! Rates are trending down this week. If you've been on the fence about refinancing, now is perfect time to check your options. #MortgageTips";
+            if(context === 'blog') text = "Title: 5 Tips for First-Time Homebuyers\n\nBuying a home is exciting but can be overwhelming. Here are 5 tips to help you navigate the process smoothly...";
+            if(context === 'script') text = "Hello, this is [Your Name] calling from Mortgage Company. I noticed you were looking into rates recently. Are you available to chat for a moment?";
+            if(context === 'sms') text = "Hi {first_name}, thanks for your interest. We have some great rates right now. Let me know if you want to chat.";
+            
+            if(context === 'script') document.getElementById('phone-script').value = text;
+            else if(context === 'sms') document.getElementById('sms-template').value = text;
+            else if(context === 'social') document.getElementById('social-content').value = text;
+            else if(context === 'blog') document.getElementById('article-content').value = text;
+            
+            showToast("AI content generated!");
+        }
+
+        // --- Modals ---
+        function openModal(id, prefillName) {
+            document.getElementById(id).style.display = 'flex';
+            // If it is campaign modal and a name is passed, prefill it
+            if(id === 'modal-campaign' && prefillName) {
+                document.getElementById('camp-name').value = prefillName;
+            } else if (id === 'modal-campaign') {
+                document.getElementById('camp-name').value = ''; // Clear if new
+            }
+        }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function saveModal(id, msg) {
+            closeModal(id);
+            showToast(msg);
+        }
+
+        // --- Agents ---
+        function setAgentLang(lang) { 
+            const s = document.getElementById('phone-script');
+            if(lang === 'es') s.value = "Hola, soy el asistente de IA. Llamo para hacer seguimiento...";
+            else s.value = "Hello, this is [Your Name] calling from Mortgage Company. I noticed you were looking into rates recently. Are you available to chat for a moment?";
+        }
+        function testVoice() {
+            const text = document.getElementById('phone-script').value;
+            if('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+        }
+        function setSmsLang(lang) { 
+            const s = document.getElementById('sms-template');
+            if(lang === 'es') s.value = "Hola {first_name}, quería verificar si vio nuestra actualización...";
+            else s.value = "Hi {first_name}, just wanted to check if you saw our update...";
+        }
+
+        // --- Checkout Logic ---
+        let currentPrice = 0;
+        function openCheckout(plan, price) {
+            currentPrice = price;
+            document.getElementById('promo-code').value = '';
+            document.getElementById('discount-row').style.display = 'none';
+            document.getElementById('discount-msg').innerText = '';
+            document.getElementById('modal-plan-name').innerText = plan + " (14 Day Trial)";
+            document.getElementById('modal-plan-price').innerText = "$0.00 (Free Trial)";
+            document.getElementById('modal-final-price').innerText = "$" + price.toFixed(2) + " (Day 15)";
+            document.getElementById('checkout-modal').style.display = 'flex';
+        }
+        function closeCheckout() { document.getElementById('checkout-modal').style.display = 'none'; }
+
+        function applyDiscount() {
+            const code = document.getElementById('promo-code').value.trim().toUpperCase();
+            const msg = document.getElementById('discount-msg');
+            let disc = 0;
+            if(code === 'MLO50') disc = 0.5;
+            else if(code === 'INTERNAL') disc = 1.0;
+            else { msg.innerText = "Invalid Code"; msg.style.color = "var(--danger)"; return; }
+
+            const discAmt = currentPrice * disc;
+            document.getElementById('modal-discount-amount').innerText = "-$" + discAmt.toFixed(2);
+            document.getElementById('modal-final-price').innerText = "$" + (currentPrice - discAmt).toFixed(2) + " (Day 15)";
+            document.getElementById('discount-row').style.display = 'flex';
+            msg.innerText = `Discount Applied! (${disc*100}% Off)`;
+            msg.style.color = "var(--accent)";
+        }
+
+        function processPayment(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerText = "Processing...";
+            setTimeout(() => { closeCheckout(); btn.innerText = "Start Free Trial"; showToast("Trial Started! No charge for 14 days."); }, 1500);
+        }
+
+        // --- Toast ---
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast'; t.innerText = msg;
+            document.getElementById('toast-container').appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
